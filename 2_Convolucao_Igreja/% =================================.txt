@@ -1,0 +1,62 @@
+% ==============================================
+% Aluno: Edson Maciel de Barros Junior
+% Matrícula: 20260073383
+% Matéria: Processamento Digital de Sinais
+% ==============================================
+
+clc;
+clear;
+close all;
+
+%% 1. Caminho da resposta ao impulso
+
+impulse_path = 'C:\Users\Edson\OneDrive\Documentos\Faculdade\9P\PDS\Church_Schellingwoude\Church Schellingwoude\Church Schellingwoude\Church Schellingwoude.wav';
+
+%% 2. Carregar resposta ao impulso (áudio da igreja)
+
+disp('Carregando resposta ao impulso...');
+[impulse_response, fs_impulse] = audioread(impulse_path);  % estéreo
+impulse_mono = impulse_response(:, 1);                      % usar apenas canal esquerdo (mono)
+
+fprintf('Resposta ao impulso carregada com taxa de amostragem: %d Hz\n', fs_impulse);
+
+%% 3. Gravar amostra de voz usando a mesma taxa da igreja
+
+disp('Gravando sua voz...');
+recorder = audiorecorder(fs_impulse, 16, 1);  % 16 bits, 1 canal, mesma taxa da igreja
+
+record_time = 5;  % tempo de gravação em segundos
+fprintf('Fale agora... (%d segundos)\n', record_time);
+recordblocking(recorder, record_time);
+disp('Gravação concluída.');
+
+voice_sample = getaudiodata(recorder);
+
+%% 4. Salvar a amostra de voz original em arquivo
+
+voice_file = 'voz_original.wav';
+audiowrite(voice_file, voice_sample, fs_impulse);
+fprintf('Amostra de voz original salva em: %s\n', voice_file);
+
+%% 5. Realizar convolução da voz com a resposta ao impulso
+
+disp('Realizando convolução (voz * igreja)...');
+processed_voice = conv(voice_sample, impulse_mono);
+
+% Normalizar para evitar distorção
+processed_voice = processed_voice / max(abs(processed_voice));
+
+disp('Processamento concluído.');
+
+%% 6. Salvar resultado da convolução em arquivo de áudio
+
+output_file = 'voz_com_reverberacao_igreja.wav';
+audiowrite(output_file, processed_voice, fs_impulse);
+fprintf('Resultado salvo em: %s\n', output_file);
+
+%% 7. Reproduzir o resultado (opcional)
+
+choice = input('Deseja ouvir o resultado? (s/n): ', 's');
+if lower(choice) == 's'
+    sound(processed_voice, fs_impulse);
+end
